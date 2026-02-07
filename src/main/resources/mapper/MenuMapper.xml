@@ -1,0 +1,45 @@
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.mapper.MenuMapper">
+
+    <select id="selectAll" resultType="com.example.demo.pojo.Menu">
+        SELECT * FROM sys_menu ORDER BY sort_num ASC
+    </select>
+
+    <insert id="insertMenu" parameterType="com.example.demo.pojo.Menu">
+        INSERT INTO sys_menu (parent_id, title, path, component, icon)
+        VALUES (#{parentId}, #{title}, #{path}, #{component}, #{icon})
+    </insert>
+
+    <update id="updateMenu" parameterType="com.example.demo.pojo.Menu">
+        UPDATE sys_menu
+        <set>
+            <if test="parentId != null">parent_id = #{parentId},</if>
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="path != null">path = #{path},</if>
+            <if test="component != null">component = #{component},</if>
+            <if test="icon != null">icon = #{icon},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteMenu">
+        DELETE FROM sys_menu WHERE id = #{id}
+    </delete>
+    <select id="countChildren" resultType="int">
+        SELECT COUNT(*) FROM sys_menu WHERE parent_id = #{id}
+    </select>
+
+        <select id="countRoleUsage" resultType="int">
+            SELECT COUNT(*) FROM sys_role_menu WHERE menu_id = #{id}
+        </select>
+
+    <select id="selectMenusByRoleId" resultType="com.example.demo.pojo.Menu">
+        SELECT DISTINCT m.*
+        FROM sys_menu m
+                 INNER JOIN sys_role_menu rm ON m.id = rm.menu_id
+        WHERE rm.role_id = #{roleId}
+        ORDER BY m.sort_num ASC
+    </select>
+</mapper>
